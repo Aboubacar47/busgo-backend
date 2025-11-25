@@ -1,0 +1,193 @@
+import express from "express"
+import { AgenciesList } from "../controllers/AgenciesList.ts"
+import { AddAgency } from "../controllers/AddAgency.ts"
+import { AgencyDetails } from "../controllers/AgencyDetails.ts"
+import { RoutesList } from "../controllers/RoutesList.ts"
+import { CreateRoute } from "../controllers/CreateRoute.ts"
+import { UpdateRoute } from "../controllers/UpdateRoute.ts"
+import { BookTicket } from "../controllers/BookTicket.ts"
+import { MyTickets } from "../controllers/MyTickets.ts"
+import { DownloadTicketPDF } from "../controllers/DownloadTicketPDF.ts"
+import { SendTicketByEmail } from "../controllers/SendTicketByEmail.ts"
+import { SendTicketByWhatsApp } from "../controllers/SendTicketByWhatsApp.ts"
+import { CancelTicket } from "../controllers/CancelTicket.ts"
+import { CreateUser } from "../controllers/CreateUser.ts"
+import { CreateBus } from "../controllers/CreateBus.ts"
+import { GetBusByAgency } from "../controllers/GetBusByAgency.ts"
+import { LoginUser } from "../controllers/LoginUser.ts"
+import { LoginAdmin } from "../controllers/LoginAdmin.ts"
+import { AgencyValidate } from "../controllers/AgencyValidate.ts"
+import { AgencyReject } from "../controllers/AgencyReject.ts"
+import { ValidateLink } from "../controllers/ValidateLink.ts"
+import { RejectLink } from "../controllers/RejectLink.ts"
+import { LoginAgence } from "../controllers/LoginAgence.ts"
+import { verifyAgency } from "../controllers/VerifyAgency.ts"
+import { GetAllAgenciesForAdmin } from "../controllers/GetAllAgenciesForAdmin.ts"
+import { UpdateBus } from "../controllers/UpdateBus.ts"
+import { DeleteBus } from "../controllers/DeleteBus.ts"
+import { DeleteRoute } from "../controllers/DeleteRoute.ts"
+import { createReservation } from "../controllers/CreateReservation";
+import { UpdateReservationStatus } from "../controllers/UpdateReservationStatus";
+import { GetReservationsForClient } from "../controllers/GetReservationByClient.ts"
+import { GetReservationsForAgency } from "../controllers/GetReservationByAgency.ts"
+import { InitPayment } from "../controllers/PaymentInit";
+import { GetUserProfile } from "../controllers/GetUserProfile.ts"
+import { UpdateUserProfile } from "../controllers/UpdateUserProfile";
+import { ChangePassword } from "../controllers/ChangePassword";
+import { UploadAvatar } from "../controllers/UploadAvatar";
+import { DeleteAccount } from "../controllers/DeleteAccount";
+import { GetAllRoutes } from "../controllers/GetAllRoutes";
+import { SearchRoutes } from "../controllers/SearchRoutes";
+import { GetRouteDetails } from "../controllers/GetRouteDetails";
+import { getAllAgencies } from "../controllers/GetAllAgencies.ts"
+import { getAgencyTrajets } from "../controllers/GetAgencyRoute.ts"
+import { deleteAvatar } from "../controllers/DeleteAvatar.ts"
+import { GetPopularRoutes } from "../controllers/GetPopularRoutes.ts"
+import { GetReservationById } from "../controllers/GetReservationByID.ts"
+import { ConfirmReservation } from "../controllers/ConfirmReservation.ts"
+import { CancelReservation } from "../controllers/CancelReservation.ts"
+import { UpdateClientInfo } from "../controllers/UpdateClientInfo.ts"
+
+const routes = express.Router()
+
+//On connecte un Admin
+routes.post("/loginAdmin", LoginAdmin);
+
+//On créé un utilisateur
+routes.post("/users", CreateUser)
+
+routes.get("/users/profile/:uid", GetUserProfile);
+
+routes.put("/users/profile/:uid", UpdateUserProfile);
+
+routes.put("/users/password/:uid", ChangePassword);
+
+// Upload avatar
+routes.put("/users/avatar/:uid", UploadAvatar);
+
+// DELETE avatar
+routes.delete("/users/avatar/:uid", deleteAvatar);
+
+routes.delete("/users/account/:uid", DeleteAccount);
+
+//Login user
+routes.post("/loginUsers", LoginUser )
+
+//login Agence
+routes.post("/loginAgence", LoginAgence);
+
+
+routes.get("/getAllAgence", getAllAgencies);
+
+routes.get("/agence/:agencyId/trajets", getAgencyTrajets);
+
+//On récupère la liste des agences
+routes.get("/agencies-list", AgenciesList)
+
+//On ajoute une agence (Admin uniquement)
+routes.post("/agencies", AddAgency)
+
+//On affiche une agence précise 
+routes.get("/agencies/firebase/:firebaseUid", AgencyDetails)
+
+//On récupere la liste des agences en attente
+routes.get("/admin/agencies/all", GetAllAgenciesForAdmin)
+
+//On valide une agence
+routes.patch("/agencies/validate-agency/:token", AgencyValidate)
+
+//On rejete une agence
+routes.patch("/agencies/reject/:token", AgencyReject)
+
+//L'admin valide une agence
+routes.get("/agencies/:id/validate-link", ValidateLink)
+
+//L'admin reject une agence
+routes.get("/agencies/:id/reject-link", RejectLink)
+
+//l'admin verifie l'agence
+routes.get("/admin/verify-agency/:token", verifyAgency);
+
+routes.post("/reservations", createReservation);
+
+routes.get("/reservations/:id", GetReservationById);
+
+routes.get("/reservations/client/:clientId", GetReservationsForClient);
+
+// AGENCE - récupérer les réservations liées à une agence
+routes.get("/reservations/agency/:agencyId", GetReservationsForAgency);
+
+// AGENCE - mettre à jour le statut d'une réservation
+routes.patch("/reservations/:id/status", UpdateReservationStatus);
+
+//  CONFIRMER UNE RÉSERVATION
+routes.patch("/reservations/:id/confirm", ConfirmReservation);
+
+routes.patch("/reservations/:id/cancel", CancelReservation);
+
+//  METTRE À JOUR LES INFOS CLIENT
+routes.patch("/reservations/:id/client-info", UpdateClientInfo);
+
+
+
+//On créé un nouveau bus
+routes.post("/bus", CreateBus)
+
+//On recupere les bus d'une agence
+routes.get("/bus/:agencyId", GetBusByAgency)
+
+// UPDATE
+routes.put("/bus/:id", UpdateBus);
+
+// DELETE
+routes.delete("/bus/:id", DeleteBus);
+
+
+
+//On créé un itinéraire ou trajet (Agence uniquement)
+routes.post("/routes", CreateRoute)
+
+//On modifie le trajet (Agence uniquement)
+routes.put("/routes/:id", UpdateRoute)
+
+// Tous les trajets disponibles
+routes.get("/routes", GetAllRoutes);
+
+// Recherche avec filtres
+routes.get("/routes/search", SearchRoutes);
+
+// Obtenez les routes populaires
+routes.get("/routes/popular", GetPopularRoutes);
+
+// Détails d'un trajet
+routes.get("/routes/details/:id", GetRouteDetails);
+
+// Supprimer un trajet (Agence uniquement)
+routes.delete("/routes/:id", DeleteRoute);
+
+//On affiche la liste des itinéraires disponibles
+routes.get("/routes/:agencyId", RoutesList)
+
+
+
+routes.post("/payments", InitPayment);
+
+//On télécharge le billet au format PDF
+routes.get("/reservations/:id/pdf", DownloadTicketPDF)
+
+//On reserve un billet (Utilisateur uniquement)
+routes.post("/tickets", BookTicket)
+
+//On affiche l'historique des réservations de l'utilisateur connecté
+routes.get("/tickets/my", MyTickets)
+
+//on envoie le billet par email
+routes.post("/tickets/:id/send-email", SendTicketByEmail)
+
+//On envoie le billet par whatsapp
+routes.post("/tickets/:id/send-whatsapp", SendTicketByWhatsApp)
+
+//On annule une réservation
+routes.patch("/tickets/:id/cancel", CancelTicket)
+
+export default routes
